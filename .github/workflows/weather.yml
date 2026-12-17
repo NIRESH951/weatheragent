@@ -1,0 +1,40 @@
+name: Daily Weather Briefing
+
+on:
+  schedule:
+    # GitHub cron runs in UTC. India Standard Time = UTC + 5:30.
+    # 06:30 IST = 01:00 UTC. Add or change lines for more times.
+    - cron: "0 1 * * *"      # 06:30 IST
+    # - cron: "30 11 * * *"  # 17:00 IST
+  workflow_dispatch:          # Run manually from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weather-briefing
+  cancel-in-progress: false
+
+jobs:
+  send-briefing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Send weather and news email
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
+          # Optional: change location without editing main.py
+          # LATITUDE: "11.0018"
+          # LONGITUDE: "76.9947"
+          # PLACE_NAME: "Coimbatore, Tamil Nadu, India"
+        run: python main.py

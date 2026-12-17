@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+weather_briefing.html
+main_old*.py
+main (1).py
+/weather.yml
